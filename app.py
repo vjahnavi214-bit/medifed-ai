@@ -21,7 +21,7 @@ model = saved_data["model"]
 model_features = saved_data["features"]
 
 # Load dataset
-data = pd.read_csv("dataset/cleaned_diabetes.csv")
+data = pd.read_csv("cleaned_diabetes.csv")
 
 # Prepare background training data for SHAP
 X = data.drop("class", axis=1)
