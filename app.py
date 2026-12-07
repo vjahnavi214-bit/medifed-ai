@@ -21,7 +21,7 @@ model = saved_data["model"]
 model_features = saved_data["features"]
 
 # Load dataset
-data = pd.read_csv("cleaned_diabetes.csv")
+data = pd.read_csv("dataset/cleaned_diabetes.csv")
 
 # Prepare background training data for SHAP
 X = data.drop("class", axis=1)
@@ -43,7 +43,7 @@ st.sidebar.title("🏥 MediFed AI")
 
 page = st.sidebar.radio(
     "Navigation",
-    ["Home", "Diabetes Risk Prediction"]
+    ["Home", "Diabetes Risk Prediction", "Model Comparison"]
 )
 
 # HOME PAGE
@@ -203,3 +203,60 @@ elif page == "Diabetes Risk Prediction":
             "SHAP explains the model's output score. It does not "
             "identify medical causes or establish clinical risk."
         )
+
+# MODEL COMPARISON PAGE
+elif page == "Model Comparison":
+
+    st.title("📊 Model Performance Comparison")
+
+    st.write(
+        "Comparison between Centralized and Federated "
+        "Logistic Regression models."
+    )
+
+    comparison_data = {
+        "Metric": ["Accuracy", "Precision", "Recall", "F1 Score", "ROC-AUC"],
+        "Centralized": [0.8039, 0.9310, 0.7714, 0.8438, 0.9179],
+        "Federated": [0.7843, 1.0000, 0.6857, 0.8136, 0.9214]
+    }
+
+    comparison_df = pd.DataFrame(comparison_data)
+
+    st.subheader("Performance Metrics")
+
+    display_df = comparison_df.copy()
+
+    for column in ["Centralized", "Federated"]:
+        display_df[column] = display_df[column].map(
+            lambda x: f"{x:.2%}"
+        )
+
+    st.dataframe(display_df, use_container_width=True)
+
+    st.subheader("Visual Comparison")
+
+    import plotly.express as px
+
+    chart_data = comparison_df.melt(
+        id_vars="Metric",
+        var_name="Model",
+        value_name="Score"
+    )
+
+    fig = px.bar(
+        chart_data,
+        x="Metric",
+        y="Score",
+        color="Model",
+        barmode="group",
+        text_auto=".2%"
+    )
+
+    fig.update_layout(yaxis_range=[0, 1])
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    st.info(
+        "These are experimental results from the current test split. "
+        "They do not establish clinical validity."
+    )
